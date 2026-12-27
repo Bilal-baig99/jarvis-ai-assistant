@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b16"><title>J.A.R.V.I.S. — Command Interface</title>
+<style>
+:root{--cyan:#59e7ff;--blue:#148cff;--ink:#050b16;--panel:rgba(8,22,42,.78);--line:rgba(89,231,255,.23);--muted:#8ba9bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 34%,#102d4a 0,#071426 42%,#030711 100%);color:#e9faff;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background-image:linear-gradient(rgba(89,231,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(89,231,255,.08) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:#06101dcc;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{letter-spacing:.22em;font-weight:800;color:var(--cyan)}.status{font-size:11px;color:#8fffd1;letter-spacing:.15em}.wrap{max-width:1200px;margin:auto;padding:24px clamp(14px,3vw,32px) 40px}
+.topline{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;letter-spacing:.13em}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:18px;margin-top:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 0 35px #007caa12,inset 0 0 25px #1b8ac00a;backdrop-filter:blur(14px);padding:18px}
+.robotPanel{min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.robotPanel:before,.robotPanel:after{content:"";position:absolute;border:1px solid #4bdfff2c;border-radius:50%;width:min(75vw,440px);aspect-ratio:1;animation:spin 28s linear infinite}
+.robotPanel:after{width:min(62vw,360px);border-style:dashed;animation-direction:reverse;animation-duration:19s}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{filter:drop-shadow(0 0 20px #4beaff);opacity:.8}}@keyframes scan{0%{transform:translateY(-120px);opacity:0}30%{opacity:.8}100%{transform:translateY(170px);opacity:0}}
+.robot{width:min(68%,330px);z-index:1;filter:drop-shadow(0 0 18px #12bfe866);animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-9px)}}.eye{animation:pulse 2s ease-in-out infinite}.scan{position:absolute;z-index:2;width:70%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 15px var(--cyan);animation:scan 4s linear infinite}
+.robotLabel{z-index:2;text-align:center;letter-spacing:.2em;color:var(--cyan);font-size:12px;margin-top:15px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{border:1px solid var(--line);border-radius:13px;padding:13px;background:#061326a8}.metric small{display:block;color:var(--muted);letter-spacing:.12em;font-size:10px}.metric strong{display:block;font-size:20px;margin-top:5px}
+h2{font-size:13px;letter-spacing:.17em;color:var(--cyan);margin:0 0 14px}.weather{margin-top:14px;display:flex;justify-content:space-between;align-items:center;color:var(--muted)}
+.chat{margin-top:18px}.messages{height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:#0209148c;display:flex;flex-direction:column;gap:10px}
+.msg{padding:10px 12px;border-radius:12px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#0c2941;border:1px solid #3ddfff38}.user{align-self:flex-end;background:#103d5b;border:1px solid #59e7ff55}
+.controls{display:flex;gap:8px;margin-top:10px}.controls input{min-width:0;flex:1;background:#020914;border:1px solid var(--line);border-radius:10px;color:white;padding:13px;font-size:15px;outline:none}
+button{border:1px solid #55dfffa0;background:linear-gradient(135deg,#0b5c80,#12375c);color:white;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}button:active{transform:scale(.98)}button.secondary{background:#0a192a}button:disabled{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hint{font-size:11px;color:var(--muted);margin-top:10px}.list{margin-top:18px}.list input{width:100%;background:#020914;border:1px solid var(--line);border-radius:10px;color:white;padding:12px}.task{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid #244055}.task span{overflow-wrap:anywhere}
+footer{text-align:center;color:#607e93;font-size:10px;letter-spacing:.12em;margin-top:24px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.robotPanel{min-height:410px}.messages{height:220px}header{padding:14px}.brand{font-size:13px}}
+</style></head>
+<body>
+<header><div class="brand">J.A.R.V.I.S. <span style="font-weight:400;color:#a6c8d9">/ COMMAND</span></div><div class="status">● SYSTEM ONLINE</div></header>
+<main class="wrap">
+<div class="topline"><span>PERSONAL AI INTERFACE</span><span id="date">INITIALIZING…</span></div>
+<div class="grid">
+<section class="panel robotPanel" aria-label="Animated robot display">
+<div class="scan"></div>
+<svg class="robot" viewBox="0 0 360 390" role="img" aria-label="Futuristic robotic assistant helmet">
+<defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2f4f7"/><stop offset=".25" stop-color="#567c91"/><stop offset=".52" stop-color="#152b40"/><stop offset=".8" stop-color="#9cb9c4"/><stop offset="1" stop-color="#243d50"/></linearGradient><linearGradient id="gold"><stop stop-color="#f7e5a4"/><stop offset=".5" stop-color="#9b7540"/><stop offset="1" stop-color="#f0d38a"/></linearGradient><linearGradient id="visor"><stop stop-color="#061522"/><stop offset=".5" stop-color="#163e56"/><stop offset="1" stop-color="#061522"/></linearGradient></defs>
+<path d="M180 22 C90 22 48 89 53 185 L68 284 112 338 180 369 248 338 292 284 307 185 C312 89 270 22 180 22Z" fill="url(#metal)" stroke="#a8e8f3" stroke-width="3"/>
+<path d="M180 39 C108 39 72 93 77 177 L88 256 123 302 180 329 237 302 272 256 283 177 C288 93 252 39 180 39Z" fill="#071a2b" stroke="#5aa4bd" stroke-width="3"/>
+<path d="M88 141 L132 116 180 126 228 116 272 141 257 203 220 226 180 215 140 226 103 203Z" fill="url(#visor)" stroke="#91c9d6" stroke-width="2"/>
+<path class="eye" d="M105 169 L151 151 166 161 145 184 109 190Z" fill="#58eaff" filter="url(#glow)"/><path class="eye" d="M255 169 L209 151 194 161 215 184 251 190Z" fill="#58eaff"/>
+<path d="M180 126 L180 254 M144 226 L180 244 216 226" stroke="url(#gold)" stroke-width="7" fill="none"/>
+<path d="M111 246 L143 270 180 280 217 270 249 246 238 310 180 344 122 310Z" fill="url(#metal)" stroke="#a8e8f3" stroke-width="2"/>
+<path d="M148 292 L180 303 212 292 205 319 180 330 155 319Z" fill="#071522" stroke="#d6c18d" stroke-width="3"/>
+<path d="M53 183 L24 205 39 270 72 283 M307 183 L336 205 321 270 288 283" fill="none" stroke="url(#gold)" stroke-width="9"/>
+<path d="M100 72 L133 51 180 45 227 51 260 72" fill="none" stroke="#f2d99b" stroke-width="5"/>
+</svg>
+<div class="robotLabel">NEURAL CORE · READY</div>
+</section>
+<section>
+<div class="panel"><h2>LIVE TELEMETRY</h2><div class="metrics">
+<div class="metric"><small>LOCAL TIME</small><strong id="clock">--:--:--</strong></div>
+<div class="metric"><small>DATE</small><strong id="day">---</strong></div>
+<div class="metric"><small>WEATHER</small><strong id="temp">--°</strong></div>
+<div class="metric"><small>DEVICE BATTERY</small><strong id="battery">N/A</strong></div>
+</div><div class="weather"><span id="weatherText">Weather will load when location is allowed.</span><span id="weatherIcon">◌</span></div>
+<div class="hint">Clock updates every second. Weather checks automatically every 15 minutes. iPhone Safari may not expose battery data.</div></div>
+<div class="panel chat"><h2>VOICE & AI COMMUNICATION</h2><div class="messages" id="messages"><div class="msg bot">JARVIS online, Sir. Tap the microphone or type a message to begin.</div></div>
+<div class="controls"><input id="prompt" autocomplete="off" placeholder="Ask JARVIS anything…"><button id="send">SEND</button></div>
+<div class="row"><button id="mic">🎙 SPEAK</button><button id="stop" class="secondary">STOP VOICE</button><button id="clear" class="secondary">CLEAR CHAT</button></div>
+<div class="hint" id="voiceStatus">Voice input works in supported browsers. On iPhone, allow microphone access when Safari asks.</div></div>
+<div class="panel list"><h2>QUICK TASKS</h2><input id="taskInput" placeholder="Add a task and press Enter"><div id="tasks"></div></div>
+</section></div>
+<footer>J.A.R.V.I.S. PERSONAL INTERFACE · AI REQUESTS ROUTED THROUGH YOUR SECURE WORKER</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+function tick(){const d=new Date();$('clock').textContent=[pad(d.getHours()),pad(d.getMinutes()),pad(d.getSeconds())].join(':');$('date').textContent=d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase();$('day').textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});}
+tick();setInterval(tick,1000);
+
+async function getWeather(){if(!navigator.geolocation){$('weatherText').textContent='Location unavailable in this browser.';return}
+navigator.geolocation.getCurrentPosition(async p=>{try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&current=temperature_2m,weather_code&timezone=auto`;const r=await fetch(u);if(!r.ok)throw Error();const j=await r.json();$('temp').textContent=Math.round(j.current.temperature_2m)+'°C';const code=j.current.weather_code;$('weatherText').textContent=({0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Drizzle',61:'Rain',71:'Snow',95:'Thunderstorm'})[code]||'Current conditions';$('weatherIcon').textContent=code===0?'☀':code>=51?'☂':'☁';}catch{$('weatherText').textContent='Weather service temporarily unavailable.'}},()=>{$('weatherText').textContent='Allow location access for local weather.'},{timeout:10000,maximumAge:600000});}
+getWeather();setInterval(getWeather,900000);
+
+let recognition=null, speaking=false;
+function say(t){if(!('speechSynthesis'in window))return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1;u.pitch=.92;speechSynthesis.speak(u);}
+function addMsg(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight;}
+async function sendMessage(text){const q=(text||$('prompt').value).trim();if(!q)return; $('prompt').value='';addMsg(q,'user');$('send').disabled=true;$('voiceStatus').textContent='JARVIS is thinking…';
+try{const res=await fetch('https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q})});if(!res.ok){const err=await res.json().catch(()=>({}));throw Error(err.error||`Backend error (${res.status})`)}const data=await res.json();const answer=data.reply||'I could not form a response.';addMsg(answer,'bot');say(answer);$('voiceStatus').textContent='AI connected.'}
+catch(e){addMsg('Connection issue: '+e.message+'\nCheck the Worker URL and AI binding in setup.txt.','bot');$('voiceStatus').textContent='Backend connection needs attention.'}
+finally{$('send').disabled=false;$('prompt').focus();}}
+$('send').onclick=()=>sendMessage();$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage()});
+$('stop').onclick=()=>{if(recognition)recognition.stop();speechSynthesis?.cancel();speaking=false;$('voiceStatus').textContent='Voice stopped.'};
+$('clear').onclick=()=>{$('messages').innerHTML='<div class="msg bot">Chat cleared. JARVIS standing by, Sir.</div>';speechSynthesis?.cancel()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){recognition=new SR();recognition.lang='en-US';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>{$('voiceStatus').textContent='Listening… speak now.';$('mic').disabled=true};recognition.onresult=e=>sendMessage(e.results[0][0].transcript);recognition.onerror=e=>{$('voiceStatus').textContent='Voice input: '+e.error};recognition.onend=()=>{$('mic').disabled=false};}
+$('mic').onclick=()=>{if(!recognition){$('voiceStatus').textContent='Speech recognition is not supported here. Use typing or try Safari/Chrome with microphone permission.';return}try{recognition.start()}catch{$('voiceStatus').textContent='Microphone is already active.'}};
+let tasks=JSON.parse(localStorage.getItem('jarvisTasks')||'[]');
+function drawTasks(){ $('tasks').innerHTML='';tasks.forEach((t,i)=>{const row=document.createElement('div');row.className='task';const s=document.createElement('span');s.textContent=t;const b=document.createElement('button');b.className='secondary';b.textContent='DONE';b.onclick=()=>{tasks.splice(i,1);saveTasks()};row.append(s,b);$('tasks').append(row)});}
+function saveTasks(){localStorage.setItem('jarvisTasks',JSON.stringify(tasks));drawTasks()}
+$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()){tasks.push(e.target.value.trim());e.target.value='';saveTasks()}});drawTasks();
+</script></body></html>
